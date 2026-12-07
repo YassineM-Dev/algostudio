@@ -58,7 +58,9 @@
       "requestedExecutionLevel": "asInvoker"
     },
     "portable": {
-      "artifactName": "AlgoStudio-Portable.exe"
+      "artifactName": "AlgoStudio-Portable.exe",
+      "requestExecutionLevel": "user",
+      "useZip": true
     },
     "nsis": {
       "artifactName": "AlgoStudio-Setup.exe",
