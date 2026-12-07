@@ -139,7 +139,7 @@ jobs:
 
   build-ios:
     name: Build iOS (.ipa with Camera)
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
