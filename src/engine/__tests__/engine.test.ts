@@ -312,4 +312,41 @@ Fin
     expect(result.variables.find((v) => v.name === 'T')?.type).toBe('Tableau de Entier');
     expect(result.variables.find((v) => v.name === 'Somme')?.value).toBe('200');
   });
+
+  it('stops infinite loops safely via maxSteps protection without freezing', async () => {
+    const code = `
+Algorithme BoucleInfinie
+Début
+    x ← 0
+    Tant Que Vrai Faire
+        x ← x + 1
+    FinTantQue
+Fin
+`;
+    const result = await runPseudocode(code, {
+      onWrite: () => {},
+      onRead: async () => '',
+      maxSteps: 5000,
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.message).toMatch(/boucle infinie|Limite d'exécution/i);
+  });
+
+  it('stops infinite recursion safely via call-depth guard without crashing', async () => {
+    const code = `
+Algorithme RecursionInfinie
+Début
+    r ← Boom(1)
+    Ecrire(r)
+Fin
+
+Fonction Boom(n : Entier) : Entier
+Début
+    Retourner Boom(n + 1)
+Fin
+`;
+    const { result } = await execute(code);
+    expect(result.success).toBe(false);
+    expect(result.error?.message).toMatch(/pile d'appels|récursion trop profonde/i);
+  });
 });

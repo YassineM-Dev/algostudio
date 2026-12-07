@@ -1,7 +1,7 @@
 {
   "name": "algostudio",
   "private": true,
-  "version": "1.8.2",
+  "version": "2.0.0",
   "description": "AlgoStudio — IDE d'Algorithmique & Bac Informatique",
   "author": "Yassine",
   "type": "module",
@@ -54,7 +54,8 @@
           ]
         }
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
     },
     "portable": {
       "artifactName": "AlgoStudio-Portable.exe"
@@ -62,9 +63,13 @@
     "nsis": {
       "artifactName": "AlgoStudio-Setup.exe",
       "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
       "shortcutName": "AlgoStudio"
     }
   },
@@ -91,7 +96,7 @@
     "tailwindcss": "^4.1.8",
     "tesseract.js": "^7.0.0",
     "typescript": "^5.8.3",
-    "vite": "^6.3.5",
-    "vitest": "^3.1.4"
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
   }
 }

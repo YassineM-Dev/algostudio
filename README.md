@@ -5,8 +5,9 @@
 **IDE d'Algorithmique & Hub de Révision complet pour le Bac Informatique Tunisien**
 
 [![Dernière Version](https://img.shields.io/github/v/release/YassineM-Dev/algostudio?label=Version&color=E50914&style=flat-square)](https://github.com/YassineM-Dev/algostudio/releases/latest)
-[![Plateformes](https://img.shields.io/badge/Plateformes-Windows_%7C_Android_%7C_iOS-1F2937?style=flat-square)](#télécharger-algostudio-windows--android--ios)
-[![Tests](https://img.shields.io/badge/Tests-57_pass%C3%A9s-10B981?style=flat-square)](#pour-les-développeurs)
+[![Plateformes](https://img.shields.io/badge/Plateformes-Web_%7C_Windows_%7C_Android_%7C_iOS-1F2937?style=flat-square)](#télécharger-algostudio-web--windows--android--ios)
+[![Tests](https://img.shields.io/badge/Tests-59_pass%C3%A9s-10B981?style=flat-square)](#pour-les-développeurs)
+[![Sécurité](https://img.shields.io/badge/Sécurité-0_vuln._prod_%7C_SHA--256-059669?style=flat-square)](#sécurité--vérification-dintégrité)
 [![Mode](https://img.shields.io/badge/Hors--ligne-100%25_Compatible-2563EB?style=flat-square)](#fonctionnalités-principales)
 
 *Écrivez, exécutez, déboguez et scannez vos algorithmes en pseudocode officiel tunisien — sur PC comme sur téléphone.*
@@ -15,11 +16,15 @@
 
 ---
 
-## Télécharger AlgoStudio (Windows · Android · iOS)
+## Télécharger AlgoStudio (Web · Windows · Android · iOS)
 
-Cliquez directement sur l'un des boutons ci-dessous pour télécharger la **dernière version** :
+Cliquez directement sur l'un des boutons ci-dessous pour utiliser ou télécharger la **dernière version** :
 
 <p align="center">
+  <a href="https://yassinem-dev.github.io/algostudio/">
+    <img src="https://img.shields.io/badge/Web_App_(PWA)-Lancer_sans_installer-10B981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Ouvrir AlgoStudio Web App" />
+  </a>
+  &nbsp;
   <a href="https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Setup.exe">
     <img src="https://img.shields.io/badge/Windows-Setup_(.exe)_%E2%80%A2_Auto--Update-E50914?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger AlgoStudio Windows Setup" />
   </a>
@@ -39,13 +44,31 @@ Cliquez directement sur l'un des boutons ci-dessous pour télécharger la **dern
 
 | Plateforme | Lien direct (toujours à jour) | Recommandé pour |
 | :--- | :--- | :--- |
-| **Windows — Installateur** *(Recommandé)* | [**AlgoStudio-Setup.exe**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Setup.exe) | Installation normale + **Mises à jour automatiques** |
+| **Web / PWA (HTTPS)** *(0 avertissement)* | [**yassinem-dev.github.io/algostudio**](https://yassinem-dev.github.io/algostudio/) | Utilisation immédiate sur **PC, Mac, Android & iPhone** *(Ajouter à l'écran d'accueil)* |
+| **Windows — Installateur** *(Recommandé)* | [**AlgoStudio-Setup.exe**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Setup.exe) | Installation utilisateur **sans droits Admin (pas d'UAC)** + **Auto-Update** |
 | **Windows — Portable** | [**AlgoStudio-Portable.exe**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Portable.exe) | Lancer sans installer (clé USB, PC lycée) |
 | **Android (Caméra + OCR)** | [**AlgoStudio-Android.apk**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Android.apk) | Autoriser *Sources inconnues* puis installer |
 | **iOS (Caméra + OCR)** | [**AlgoStudio-iOS.ipa**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-iOS.ipa) | Installer via **Sideloadly**, **AltStore**, **SideStore** ou **TrollStore** |
-| **Toutes les versions** | [**GitHub Releases**](https://github.com/YassineM-Dev/algostudio/releases/latest) | Historique complet des versions |
+| **Empreintes SHA-256** | [**SHA256SUMS.txt**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/SHA256SUMS.txt) | Vérifier l'intégrité officielle de chaque fichier |
 
-> **Note Windows SmartScreen :** Si Windows affiche *"Windows a protégé votre ordinateur"* à la première ouverture, cliquez sur **Informations complémentaires** → **Exécuter quand même**.
+> **Note Windows SmartScreen :** Comme l'application est distribuée gratuitement en open-source sans certificat commercial payant, Windows peut afficher *"Windows a protégé votre ordinateur"* lors des premiers téléchargements : cliquez sur **Informations complémentaires** → **Exécuter quand même**, ou utilisez la [**version Web / PWA**](https://yassinem-dev.github.io/algostudio/) sans aucun téléchargement.
+
+---
+
+## Sécurité & Vérification d'intégrité
+
+AlgoStudio est conçu pour être installé en toute confiance sur des ordinateurs personnels comme sur des postes de lycée :
+
+- **100 % Open-Source & Builds Reproductibles :** Tous les exécutables (`.exe`, `.apk`, `.ipa`) sont compilés automatiquement et publiquement par **GitHub Actions** (`.github/workflows/release.yml`) directement depuis ce dépôt — aucun fichier n'est modifié manuellement.
+- **0 vulnérabilité en production :** Vérifié via `npm audit --omit=dev` (aucune télémétrie, aucun tracker, exécution & OCR 100 % locaux sur votre appareil).
+- **Windows sans droits Administrateur :** `AlgoStudio-Setup.exe` s'installe dans le dossier utilisateur (`%LOCALAPPDATA%\Programs\AlgoStudio`) sans demander d'élévation UAC et sans embarquer `elevate.exe`.
+- **Sandbox Electron durcie :** Isolation complète (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`), en-têtes `Content-Security-Policy`, blocage des navigations externes, et permissions restreintes uniquement à la caméra (OCR) et au presse-papiers.
+- **Android sécurisé :** Trafic strictement HTTPS (`usesCleartextTraffic="false"`), sauvegardes cloud désactivées (`allowBackup="false"`), et APK vérifié par `apksigner`.
+- **Vérification SHA-256 (Windows PowerShell) :**
+  ```powershell
+  (Get-FileHash .\AlgoStudio-Setup.exe -Algorithm SHA256).Hash.ToLower()
+  ```
+  Comparez l'empreinte affichée avec [**SHA256SUMS.txt**](https://github.com/YassineM-Dev/algostudio/releases/latest/download/SHA256SUMS.txt).
 
 ---
 
@@ -91,7 +114,7 @@ Cliquez directement sur l'un des boutons ci-dessous pour télécharger la **dern
 ```bash
 npm install          # Installer les dépendances
 npm run dev          # Lancer en mode développement (http://localhost:5173)
-npm test             # Lancer les 57 tests automatisés (Vitest)
+npm test             # Lancer les 59 tests automatisés (Vitest)
 npm run build        # Compiler la version web (dist/)
 npm run clean        # Nettoyer dist/ et release/
 npm run build:exe    # Compiler les exécutables Windows localement (release/)

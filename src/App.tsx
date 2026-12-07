@@ -495,7 +495,7 @@ export function App() {
       />
 
       <footer className="min-h-5 py-0.5 px-3 bg-[var(--bg-sidebar)] border-t border-[var(--border-soft)] flex items-center justify-between text-[10px] text-[var(--text-muted)] shrink-0 select-none safe-bottom">
-        <span className="font-mono opacity-80">AlgoStudio v1.8.2</span>
+        <span className="font-mono opacity-80">AlgoStudio v2.0.0</span>
         <a
           href="https://github.com/YassineM-Dev/algostudio"
           target="_blank"

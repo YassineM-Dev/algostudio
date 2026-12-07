@@ -1,0 +1,21 @@
+{
+  "name": "AlgoStudio — IDE d'Algorithmique & Bac Informatique",
+  "short_name": "AlgoStudio",
+  "description": "IDE d'Algorithmique et Hub de Révision complet pour le Bac Informatique Tunisien (Exécution, TDO, Trace, OCR hors-ligne).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0B0F",
+  "theme_color": "#0B0B0F",
+  "lang": "fr",
+  "categories": ["education", "developer"],
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

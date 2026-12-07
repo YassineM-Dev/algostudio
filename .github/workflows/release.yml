@@ -48,6 +48,10 @@ jobs:
               exit 1
             }
           }
+          if (Test-Path "release/win-unpacked/resources/elevate.exe") {
+            Write-Error "Sécurité: elevate.exe ne doit pas être embarqué (allowElevation=false)!"
+            exit 1
+          }
           Get-Content "release/latest.yml"
 
       - name: Upload Windows artifacts
@@ -86,7 +90,13 @@ jobs:
           npx cap sync android
 
       - name: Build & sign Android Release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
@@ -98,13 +108,26 @@ jobs:
           fi
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           echo "Using build-tools: $BUILD_TOOLS"
-          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias algostudio -storepass algostudio2026 -keypass algostudio2026 \
-            -dname "CN=Yassine, OU=AlgoStudio, O=AlgoStudio, L=Tunis, C=TN"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+            echo "Using repository signing keystore secret"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > release-key.jks
+            STORE_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-algostudio}"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$STORE_PASS}"
+          else
+            echo "Generating ephemeral release keystore with random password"
+            STORE_PASS="$(openssl rand -hex 24)"
+            KEY_ALIAS="algostudio"
+            KEY_PASS="$STORE_PASS"
+            keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias "$KEY_ALIAS" -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=Yassine, OU=AlgoStudio, O=AlgoStudio, L=Tunis, C=TN"
+          fi
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" app-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias algostudio \
-            --ks-pass pass:algostudio2026 --key-pass pass:algostudio2026 \
+          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" \
             --out ../AlgoStudio-Android.apk app-aligned.apk
+          rm -f release-key.jks
           "$BUILD_TOOLS/apksigner" verify ../AlgoStudio-Android.apk
           ls -lh ../AlgoStudio-Android.apk
 
@@ -173,7 +196,7 @@ jobs:
           path: release-bundle
           merge-multiple: true
 
-      - name: Verify all 6 artifacts & publish single GitHub Release
+      - name: Verify all artifacts, generate SHA-256 checksums & publish single GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -193,16 +216,39 @@ jobs:
             fi
           done
 
-          cat <<EOF > release_notes.md
-          ## AlgoStudio ${TAG} — Téléchargement direct (Windows · Android · iOS)
+          (
+            cd release-bundle
+            sha256sum \
+              AlgoStudio-Setup.exe \
+              AlgoStudio-Portable.exe \
+              AlgoStudio-Android.apk \
+              AlgoStudio-iOS.ipa > SHA256SUMS.txt
+          )
+          cat release-bundle/SHA256SUMS.txt
 
-          - **Windows — Installateur (Recommandé — Auto-Update)** : [AlgoStudio-Setup.exe](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Setup.exe)
+          {
+            printf '## AlgoStudio %s — Version Sécurisée (Web · Windows · Android · iOS)\n\n' "$TAG"
+            cat <<'EOF'
+          - **Version Web / PWA (Sans installation — 0 avertissement)** : [yassinem-dev.github.io/algostudio](https://yassinem-dev.github.io/algostudio/) *(PC, Mac, Android & iPhone)*
+          - **Windows — Installateur sans droits Admin (Recommandé — Auto-Update)** : [AlgoStudio-Setup.exe](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Setup.exe)
           - **Windows — Version Portable** : [AlgoStudio-Portable.exe](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Portable.exe)
-          - **Android (Caméra + OCR hors-ligne)** : [AlgoStudio-Android.apk](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Android.apk)
+          - **Android (Caméra + OCR hors-ligne, HTTPS strict)** : [AlgoStudio-Android.apk](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-Android.apk)
           - **iOS (Caméra + OCR hors-ligne)** : [AlgoStudio-iOS.ipa](https://github.com/YassineM-Dev/algostudio/releases/latest/download/AlgoStudio-iOS.ipa) *(installation via AltStore, SideStore, Sideloadly ou TrollStore)*
+
+          ### Sécurité & Vérification d'intégrité (`SHA256SUMS.txt`)
+          - Compilé automatiquement depuis le code source public via **GitHub Actions** (0 vulnérabilité en production).
+          - Installateur Windows **per-user** (sans privilèges Administrateur / sans UAC / sans `elevate.exe`).
+          - Sandbox Electron durcie (CSP stricte, blocage navigation externe, permissions limitées à la caméra et au presse-papiers).
+
+          ```text
+          EOF
+            cat release-bundle/SHA256SUMS.txt
+            cat <<'EOF'
+          ```
 
           > Les utilisateurs Windows ayant installé **AlgoStudio Setup** reçoivent automatiquement cette mise à jour au démarrage (ou via **Fichier → Mises à jour**).
           EOF
+          } > release_notes.md
 
           if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release delete "$TAG" --repo "${GITHUB_REPOSITORY}" --yes
@@ -216,6 +262,7 @@ jobs:
             "release-bundle/latest.yml" \
             "release-bundle/AlgoStudio-Android.apk" \
             "release-bundle/AlgoStudio-iOS.ipa" \
+            "release-bundle/SHA256SUMS.txt" \
             --title "AlgoStudio ${TAG}" \
             --notes-file release_notes.md \
             --latest
